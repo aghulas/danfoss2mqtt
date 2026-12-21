@@ -50,3 +50,46 @@ To arm a room for testing, add its `room_id` to `armed_rooms: ["<room_id>"]` and
 | `tick_interval_s` | `15.0` | Periodic evaluation interval (s) |
 | `max_writes_per_tick` | `0` | Optional per-tick write cap (`0` = unlimited) |
 | `relay_shadow` | `true` | Boiler relay **shadow mode**, read only: from the linked rooms' heat demand (read from `danfoss2mqtt`), work out the ON/OFF decision for each boiler relay, compare it with the relay state the cloud reports, and publish the result on `<base_topic>/bridge/relay_shadow`. **It never writes to a relay.** Statistics are kept in memory and restart with the add-on. |
+| `relays_z2m` | `[]` | Boiler relays paired to Zigbee2MQTT (see below). Empty = no relay, nothing changes. Needs `relay_shadow` on. |
+| `relay_z2m_input_stale_s` | *(unset: 7200)* | A head's `heat_required` older than this (s) no longer votes for a Zigbee2MQTT relay |
+| `relay_drive` | `false` | **Global switch of the boiler relay drive.** Off: every relay of `relays_z2m` is read only. |
+| `relay_drive_rule` | `{}` | Drive rule; `{}` = code defaults: `min_rooms_calling` 1, `on_delay_s` 120, `off_delay_s` 900, `min_on_s` 600, `min_off_s` 300 |
+| `relay_drive_fail_state` | *(unset: `ON`)* | State applied when the demand stays unknown for `relay_drive_fail_delay_s` (`ON` or `OFF`) |
+| `relay_drive_fail_delay_s` | *(unset: 1800)* | Unknown demand (s) before the fail state; until then the last commanded state is held |
+| `relay_drive_min_switch_interval_s` | *(unset: 300)* | Minimal delay (s) between two switches away from the fail state |
+| `relay_drive_max_switches_per_hour` | *(unset: 4)* | Cap on switches away from the fail state per hour (alarm `rate_limited`) |
+| `relay_drive_confirm_timeout_s` | *(unset: 60)* | Time (s) for the relay to report a commanded state before a retry |
+| `relay_drive_retries` | *(unset: 1)* | Re-sends before the alarm `not_following` |
+| `relay_drive_keepalive_s` | *(unset: 900)* | The commanded state is re-sent at this interval (s) |
+
+Options marked *unset* are left out of the default configuration on purpose: while absent, the value in parentheses (the pydanfoss-cloud default) applies. Add one only to change it.
+
+## Boiler relays on Zigbee2MQTT (`relays_z2m`, `relay_drive`)
+
+For a boiler relay (Danfoss `014G2479`) moved from its Danfoss gateway to Zigbee2MQTT. The coordinator reads the relay and the heads of its linked rooms, works out the ON/OFF decision, and publishes it on `<base_topic>/bridge/relays` (retained). Full contract, guards, alarms and procedure: [`docs/relay-zigbee2mqtt.md` in pydanfoss-cloud](https://github.com/aghulas/pydanfoss-cloud/blob/main/docs/relay-zigbee2mqtt.md).
+
+**Closed by default.** A relay is commanded only when **both** `relay_drive: true` **and** its own `drive: true` are set. With either missing, no `/set` is sent to any relay. `relay_drive: true` with no relay marked `drive: true` stops the add-on at start. `relays_z2m` with `relay_shadow: false` also stops it at start.
+
+Set these options in the **YAML editor** of the Configuration tab (⋮ → Edit in YAML): the form does not edit a list inside a list item well.
+
+```yaml
+relays_z2m:
+  - device: "<Zigbee2MQTT friendly name or IEEE address>"
+    rooms:
+      - "<room_id>"
+      - "<room_id>"
+    # state_key: state_l1   # only if the relay reports its state on another key
+    # drive: false          # true only when arming, together with relay_drive
+relay_drive: false
+```
+
+Each item:
+
+| Key | Required | Description |
+|---|---|---|
+| `device` | yes | The relay's Zigbee2MQTT friendly name (no `/`) or IEEE address |
+| `rooms` | yes | Coordinator room ids (`room_id` in `bridge/rooms`) whose heads call for heat |
+| `state_key` | no | Key of the relay's state in its Zigbee2MQTT messages: `state` (default), `state_<endpoint>` or `relay_on` |
+| `drive` | no | `false` by default. Commands the relay only if `relay_drive` is on too |
+
+To override the drive rule, give only the keys to change, for example `relay_drive_rule: {off_delay_s: 600}`. Back to the defaults: `relay_drive_rule: {}`.
