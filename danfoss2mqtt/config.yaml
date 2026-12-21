@@ -1,5 +1,5 @@
 name: "danfoss2mqtt"
-version: "0.1.14"
+version: "0.1.15"
 slug: "danfoss2mqtt"
 description: "Standalone Danfoss Ally Cloud -> Mosquitto bridge speaking the Zigbee2MQTT dialect for Danfoss Companion v2."
 url: "https://github.com/aghulas/danfoss2mqtt"
@@ -36,6 +36,7 @@ options:
   sensor_rooms_trial_sensor: ""
   head_schedule_audit: false
   head_schedule_interval: 900
+  firmware_interval: 43200
 schema:
   base_topic: str
   mqtt_host: str?
@@ -60,3 +61,4 @@ schema:
   sensor_rooms_trial_sensor: str?
   head_schedule_audit: bool?
   head_schedule_interval: int(60,86400)?
+  firmware_interval: int(0,)?
