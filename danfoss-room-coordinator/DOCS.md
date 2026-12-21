@@ -49,3 +49,4 @@ To arm a room for testing, add its `room_id` to `armed_rooms: ["<room_id>"]` and
 | `window_open_max_duration_s` | `1800.0` | Stage 7: max duration (s) before clearing `window_open_external` |
 | `tick_interval_s` | `15.0` | Periodic evaluation interval (s) |
 | `max_writes_per_tick` | `0` | Optional per-tick write cap (`0` = unlimited) |
+| `relay_shadow` | `true` | Boiler relay **shadow mode**, read only: from the linked rooms' heat demand (read from `danfoss2mqtt`), work out the ON/OFF decision for each boiler relay, compare it with the relay state the cloud reports, and publish the result on `<base_topic>/bridge/relay_shadow`. **It never writes to a relay.** Statistics are kept in memory and restart with the add-on. |

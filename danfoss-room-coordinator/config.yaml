@@ -1,5 +1,5 @@
 name: "Danfoss Room Coordinator"
-version: "0.2.3"
+version: "0.2.4"
 slug: "danfoss_room_coordinator"
 description: "Standalone room coordinator daemon for Zigbee2MQTT Danfoss heads (virtual rooms, setpoints, sensor feed, schedules, settings, load balancing, holidays, heat demand)."
 url: "https://github.com/aghulas/danfoss2mqtt"
@@ -34,6 +34,7 @@ options:
   window_open_max_duration_s: 1800.0
   tick_interval_s: 15.0
   max_writes_per_tick: 0
+  relay_shadow: true
 schema:
   source_prefix: str
   base_topic: str
@@ -57,3 +58,4 @@ schema:
   window_open_max_duration_s: float(60.0,14400.0)?
   tick_interval_s: float(1.0,300.0)?
   max_writes_per_tick: int(0,100)?
+  relay_shadow: bool?
