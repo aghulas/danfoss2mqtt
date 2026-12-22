@@ -29,7 +29,20 @@ jobs:
           coord = yaml.safe_load(Path("danfoss-room-coordinator/config.yaml").read_text(encoding="utf-8"))
           assert coord["slug"] == "danfoss_room_coordinator"
           assert "mqtt:want" in coord["services"]
-          assert set(coord["options"]) == set(coord["schema"])
+          # Options left out of `options` must be optional in the Supervisor's sense
+          # (a schema string ending in "?", or a list of such strings): a missing object or
+          # list of objects is refused, as in supervisor/apps/options.py _check_missing_options.
+          assert set(coord["options"]) <= set(coord["schema"]), set(coord["options"]) - set(coord["schema"])
+          for key in set(coord["schema"]) - set(coord["options"]):
+              typ = coord["schema"][key]
+              if isinstance(typ, list) and typ:
+                  typ = typ[0]
+              assert isinstance(typ, str) and typ.endswith("?"), f"{key} must be optional or have a default"
+          # The boiler relay drive is never armed by default.
+          assert coord["options"].get("relay_drive", False) is False
+          assert coord["options"].get("relays_z2m", []) == []
+          # Runtime arming (room/arm, room/disarm) is closed by default.
+          assert coord["options"].get("allow_runtime_arming", False) is False
           print("danfoss-room-coordinator manifest OK:", coord["version"])
           PY
 

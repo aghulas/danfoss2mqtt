@@ -1,5 +1,5 @@
 name: "Danfoss Room Coordinator"
-version: "0.2.5"
+version: "0.2.7"
 slug: "danfoss_room_coordinator"
 description: "Standalone room coordinator daemon for Zigbee2MQTT Danfoss heads (virtual rooms, setpoints, sensor feed, schedules, settings, load balancing, holidays, heat demand)."
 url: "https://github.com/aghulas/danfoss2mqtt"
@@ -23,6 +23,7 @@ options:
   mqtt_tls: false
   heat_demand_valid_s: 3600
   armed_rooms: []
+  allow_runtime_arming: false
   setpoint_timeout_s: 30.0
   setpoint_retries: 2
   feed_external_sensor: false
@@ -35,6 +36,13 @@ options:
   tick_interval_s: 15.0
   max_writes_per_tick: 0
   relay_shadow: true
+  # Boiler relays on Zigbee2MQTT (pydanfoss-cloud 0.14.0). Closed by default: no relay, never
+  # driven. relays_z2m and relay_drive_rule must be present (the Supervisor refuses a missing
+  # list of objects or object); [] and {} mean the code defaults. The relay_drive_* guards and
+  # relay_z2m_input_stale_s are left out on purpose: absent, the code defaults apply.
+  relays_z2m: []
+  relay_drive: false
+  relay_drive_rule: {}
 schema:
   source_prefix: str
   base_topic: str
@@ -47,6 +55,7 @@ schema:
   heat_demand_valid_s: int(60,86400)?
   armed_rooms:
     - str
+  allow_runtime_arming: bool?
   setpoint_timeout_s: float(5.0,120.0)?
   setpoint_retries: int(0,5)?
   feed_external_sensor: bool?
@@ -59,3 +68,24 @@ schema:
   tick_interval_s: float(1.0,300.0)?
   max_writes_per_tick: int(0,100)?
   relay_shadow: bool?
+  relays_z2m:
+    - device: str
+      rooms:
+        - str
+      state_key: str?
+      drive: bool?
+  relay_z2m_input_stale_s: float(60.0,86400.0)?
+  relay_drive: bool?
+  relay_drive_rule:
+    min_rooms_calling: int(1,100)?
+    on_delay_s: float(0,86400.0)?
+    off_delay_s: float(0,86400.0)?
+    min_on_s: float(0,86400.0)?
+    min_off_s: float(0,86400.0)?
+  relay_drive_fail_state: list(ON|OFF)?
+  relay_drive_fail_delay_s: float(0,86400.0)?
+  relay_drive_min_switch_interval_s: float(0,86400.0)?
+  relay_drive_max_switches_per_hour: int(1,60)?
+  relay_drive_confirm_timeout_s: float(1.0,3600.0)?
+  relay_drive_retries: int(0,10)?
+  relay_drive_keepalive_s: float(10.0,86400.0)?
