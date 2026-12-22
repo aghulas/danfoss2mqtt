@@ -9,12 +9,13 @@ Sibling of `danfoss2mqtt`, using the same dialect over Mosquitto.
 The coordinator subscribes to Zigbee2MQTT topics (`<source_prefix>/#`), manages room & holiday definitions, and publishes aggregated states and heat demand under its own base topic (`<base_topic>/#`):
 
 - `<base_topic>/bridge/state` (`online` / `offline` with last-will)
-- `<base_topic>/bridge/rooms` (retained room aggregates: temperature, setpoint, mode, heating, members, desired, drift, reconcile_blocked)
-- `<base_topic>/bridge/holidays` (retained coordinator-managed holiday entries)
+- `<base_topic>/bridge/rooms` (retained room aggregates: temperature, setpoint, mode, heating, members, desired, drift, reconcile_blocked, `armed`, `armed_source`)
+- `<base_topic>/bridge/holidays` (retained coordinator-managed holiday entries, with `applied_rooms`: the rooms the holiday was actually applied to)
 - `<base_topic>/bridge/heat_demand` (retained list of rooms actively calling for heat)
 - `<base_topic>/bridge/request/<action>` / `bridge/response/<action>`:
   - Store-only (Stage 1): `refresh`, `room/create`, `room/delete`, `room/rename`, `room/set-members`, `room/set-sensor`, `room/get-schedule` (`get_schedule`), `holiday/list`
-  - Write actions (governed by `armed_rooms`): `room/set-setpoint`, `room/set-schedule` (`set_schedule`), `room/set-comfort-setback`, `room/set-mode`, `room/restore-schedule` (`restore_schedule`), `room/set-settings`, `holiday/set`, `holiday/cancel`
+  - Arming (only with `allow_runtime_arming: true`): `room/arm`, `room/disarm`
+  - Write actions (governed by the armed rooms): `room/set-setpoint`, `room/set-schedule` (`set_schedule`), `room/set-comfort-setback`, `room/set-mode`, `room/restore-schedule` (`restore_schedule`), `room/set-settings`, `holiday/set`, `holiday/cancel`
 
 ## Stages & Write Safety
 
@@ -30,6 +31,20 @@ Per `docs/z2m-cloud-parity.md` §7, **all write stages ship closed by default**:
 
 To arm a room for testing, add its `room_id` to `armed_rooms: ["<room_id>"]` and enable only the stage option(s) under test.
 
+### Arming rooms without a restart (`allow_runtime_arming`)
+
+The armed rooms are `armed_rooms` (the option) **plus** the rooms armed at run time by a request. Closed by default:
+
+- With `allow_runtime_arming: false` (default), `room/arm` and `room/disarm` answer `status: "closed"`, and rooms armed earlier at run time stay closed (the log lists them at start).
+- With `allow_runtime_arming: true`, `<base_topic>/bridge/request/room/arm` and `room/disarm` accept `{"room_id": "<room_id>"}` or a batch `{"room_ids": ["<room_id>", ...]}`. A batch is all or nothing. Use a unique `transaction` for each request.
+- `armed_rooms` is the **initial set**: no request can disarm a room listed there. Change the option to disarm it.
+- Rooms armed by request are saved in the room store (`rooms.json`, key `armed_rooms`) and stay armed after a restart. Deleting a room drops its arming. An unknown room is refused.
+- Disarming writes nothing to the heads: a holiday setpoint, `window_open_external` or `load_room_mean` already sent stays as it is. A room on a running holiday cannot be disarmed: cancel the holiday or wait for its end.
+- A room armed while one of its holidays is running joins that holiday at the next tick: the `room/arm` reply lists it in `joins_active_holidays`, and the holiday setpoint is sent to its heads.
+- `bridge/rooms` shows each room's `armed` (true/false) and `armed_source` (`option`, `runtime` or `null`). `bridge/holidays` shows `applied_rooms`, to compare with each holiday's rooms.
+
+> **Before installing 0.2.7 (with `enable_holidays: true`): read `rooms.json` first, without changing it.** At the first pass after the start, every **armed** room that belongs to a **running** holiday it was never applied to (its `room_id` absent from that holiday's `saved_modes`) receives the holiday setpoint. This holds for rooms in `armed_rooms` too, even with `allow_runtime_arming: false`. In `/data/rooms.json` (or `bridge/holidays`, comparing `applied_rooms` with the holiday's rooms), list those rooms and decide before the update. The start log names the rooms that join a running holiday.
+
 ## Options
 
 | Option | Default | Description |
@@ -37,7 +52,8 @@ To arm a room for testing, add its `room_id` to `armed_rooms: ["<room_id>"]` and
 | `source_prefix` | `zigbee2mqtt` | Base topic of the Zigbee2MQTT bridge |
 | `base_topic` | `danfoss_rooms` | Base topic published by this coordinator |
 | `store_path` | `/data/rooms.json` | Path where room and holiday definitions are persisted |
-| `armed_rooms` | `[]` | List of room IDs allowed for head writes (empty = read-only) |
+| `armed_rooms` | `[]` | Initial set of room IDs allowed for head writes (empty = read-only). No request can disarm them |
+| `allow_runtime_arming` | `false` | Accept `room/arm` / `room/disarm` requests (one room or an all-or-nothing batch); rooms armed by request are saved in `rooms.json` |
 | `setpoint_timeout_s` | `30.0` | Timeout in seconds waiting for each head's report |
 | `setpoint_retries` | `2` | Number of retries before marking a head mismatch/failed |
 | `feed_external_sensor` | `false` | Stage 3: event-driven `014G2480` -> `external_measured_room_sensor` feed |

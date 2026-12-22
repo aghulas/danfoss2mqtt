@@ -1,8 +1,18 @@
 # Changelog
 
-## 0.2.6
+## 0.2.7
 
-Ships pydanfoss-cloud 0.14.0 (was 0.12.1; includes 0.13.0). Declares the options of the boiler relay on Zigbee2MQTT, so that Home Assistant accepts them. **With no relay configured nothing changes:** the default `relays_z2m: []` and `relay_drive: false` add no topic, no subscription and no write.
+Ships pydanfoss-cloud 0.15.0 (was 0.12.1; includes 0.13.0 and 0.14.0). 0.2.6 was never published: its relay options are in this version. Arms rooms without restarting the add-on, and declares the options of the boiler relay on Zigbee2MQTT so that Home Assistant accepts them. **Before installing, read the holiday warning below.**
+
+Rooms armed without a restart (pydanfoss-cloud 0.15.0):
+
+- New option `allow_runtime_arming` (default `false`). When on, `bridge/request/room/arm` and `room/disarm` arm or disarm one room, or a batch (all or nothing). Off, both answer `status: "closed"`.
+- `armed_rooms` becomes the initial set: no request can disarm a room listed there.
+- Rooms armed by request are saved in `rooms.json` (key `armed_rooms`) and survive a restart.
+- `bridge/rooms` gains `armed` and `armed_source` (`option`, `runtime` or `null`). `bridge/holidays` gains `applied_rooms`.
+- Holidays: a room armed while its holiday is running joins it at the next tick. Exit writes go only to the rooms that entered the holiday.
+
+Boiler relay on Zigbee2MQTT (pydanfoss-cloud 0.14.0). With no relay configured nothing changes: the default `relays_z2m: []` and `relay_drive: false` add no topic, no subscription and no write.
 
 - New options: `relays_z2m`, `relay_z2m_input_stale_s`, `relay_drive`, `relay_drive_rule`, `relay_drive_fail_state`, `relay_drive_fail_delay_s`, `relay_drive_min_switch_interval_s`, `relay_drive_max_switches_per_hour`, `relay_drive_confirm_timeout_s`, `relay_drive_retries`, `relay_drive_keepalive_s` (see DOCS, "Boiler relays on Zigbee2MQTT").
 - A relay listed in `relays_z2m` is read only and its decision is published on `bridge/relays`. It is commanded only with `relay_drive: true` **and** its own `drive: true`.
@@ -11,6 +21,8 @@ Ships pydanfoss-cloud 0.14.0 (was 0.12.1; includes 0.13.0). Declares the options
 
 What to watch for:
 
+- **Holidays at the first start (with `enable_holidays: true`).** Every armed room (`armed_rooms` included, even with `allow_runtime_arming: false`) that belongs to a running holiday it was never applied to (absent from that holiday's `saved_modes` in `rooms.json`) receives the holiday setpoint at the first pass. Read `/data/rooms.json` before the update, without changing it. The start log names those rooms.
+- Disarming a room writes nothing to its heads: what was sent stays. A room on a running holiday cannot be disarmed.
 - Edit `relays_z2m` in YAML mode: the form does not handle the `rooms` list inside a relay item well.
 - `relay_drive: true` without a relay marked `drive: true`, or `relays_z2m` with `relay_shadow: false`, stops the add-on at start (see its log).
 

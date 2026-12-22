@@ -41,6 +41,8 @@ jobs:
           # The boiler relay drive is never armed by default.
           assert coord["options"].get("relay_drive", False) is False
           assert coord["options"].get("relays_z2m", []) == []
+          # Runtime arming (room/arm, room/disarm) is closed by default.
+          assert coord["options"].get("allow_runtime_arming", False) is False
           print("danfoss-room-coordinator manifest OK:", coord["version"])
           PY
 
