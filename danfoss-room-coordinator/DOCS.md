@@ -9,9 +9,9 @@ Sibling of `danfoss2mqtt`, using the same dialect over Mosquitto.
 The coordinator subscribes to Zigbee2MQTT topics (`<source_prefix>/#`), manages room & holiday definitions, and publishes aggregated states and heat demand under its own base topic (`<base_topic>/#`):
 
 - `<base_topic>/bridge/state` (`online` / `offline` with last-will)
-- `<base_topic>/bridge/rooms` (retained room aggregates: temperature, setpoint, mode, heating, members, desired, drift, reconcile_blocked, `armed`, `armed_source`)
+- `<base_topic>/bridge/rooms` (retained room aggregates: temperature, setpoint, mode, heating, members, desired, drift, reconcile_blocked, `armed`, `armed_source`, `settings_pending`)
 - `<base_topic>/bridge/holidays` (retained coordinator-managed holiday entries, with `applied_rooms`: the rooms the holiday was actually applied to)
-- `<base_topic>/bridge/heat_demand` (retained list of rooms actively calling for heat)
+- `<base_topic>/bridge/heat_demand` (retained list of rooms actively calling for heat; `rooms_discounted` lists the rooms where only a valve adaptation run was opening the valves)
 - `<base_topic>/bridge/request/<action>` / `bridge/response/<action>`:
   - Store-only (Stage 1): `refresh`, `room/create`, `room/delete`, `room/rename`, `room/set-members`, `room/set-sensor`, `room/get-schedule` (`get_schedule`), `holiday/list`
   - Arming (only with `allow_runtime_arming: true`): `room/arm`, `room/disarm`
@@ -45,6 +45,27 @@ The armed rooms are `armed_rooms` (the option) **plus** the rooms armed at run t
 
 > **Before installing 0.2.7 (with `enable_holidays: true`): read `rooms.json` first, without changing it.** At the first pass after the start, every **armed** room that belongs to a **running** holiday it was never applied to (its `room_id` absent from that holiday's `saved_modes`) receives the holiday setpoint. This holds for rooms in `armed_rooms` too, even with `allow_runtime_arming: false`. In `/data/rooms.json` (or `bridge/holidays`, comparing `applied_rooms` with the holiday's rooms), list those rooms and decide before the update. The start log names the rooms that join a running holiday.
 
+### Settings of a new room (`default_room_settings`)
+
+Settings given **once** to each room created after the option is set. Empty by default: nothing changes.
+
+```yaml
+default_room_settings:
+  child_lock: true
+  window_detection: true
+  max_setpoint: 22
+  exercise_day: saturday
+  exercise_time: "11:00"
+```
+
+- Keys, all optional: `child_lock`, `window_detection`, `min_setpoint` and `max_setpoint` (5 to 35 °C, 0.5 steps), `preheat`, `exercise_day` (English weekday), `exercise_time` (`"HH:MM"`, **in quotes**). Edit them in YAML mode, and list only the settings you want: a value of `false` is sent to the heads too.
+- A value the coordinator refuses stops the add-on at start, with the reason in its log.
+- Creating a room writes nothing to its heads. The settings are sent once, when the room is armed and all its heads are online. Until then `bridge/rooms` shows `settings_pending: true`. The result comes on `bridge/response/room/apply-defaults`.
+- For one room, `room/create` accepts `settings` (replaces some values) and `apply_defaults: false` (ignores the option).
+- **Existing rooms are never changed.** Use `room/set-settings` for them.
+- `preheat` waits for the room's first `room/set-schedule`: sent earlier, it would start the head's factory schedule.
+- `exercise_day` and `exercise_time` are also accepted by `room/set-settings`. During daylight saving time the exercise can be an hour off.
+
 ## Options
 
 | Option | Default | Description |
@@ -54,6 +75,7 @@ The armed rooms are `armed_rooms` (the option) **plus** the rooms armed at run t
 | `store_path` | `/data/rooms.json` | Path where room and holiday definitions are persisted |
 | `armed_rooms` | `[]` | Initial set of room IDs allowed for head writes (empty = read-only). No request can disarm them |
 | `allow_runtime_arming` | `false` | Accept `room/arm` / `room/disarm` requests (one room or an all-or-nothing batch); rooms armed by request are saved in `rooms.json` |
+| `default_room_settings` | `{}` | Settings given once to each **new** room (see above). Existing rooms are not changed |
 | `setpoint_timeout_s` | `30.0` | Timeout in seconds waiting for each head's report |
 | `setpoint_retries` | `2` | Number of retries before marking a head mismatch/failed |
 | `feed_external_sensor` | `false` | Stage 3: event-driven `014G2480` -> `external_measured_room_sensor` feed |

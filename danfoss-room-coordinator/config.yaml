@@ -1,5 +1,5 @@
 name: "Danfoss Room Coordinator"
-version: "0.2.8"
+version: "0.2.9"
 slug: "danfoss_room_coordinator"
 description: "Standalone room coordinator daemon for Zigbee2MQTT Danfoss heads (virtual rooms, setpoints, sensor feed, schedules, settings, load balancing, holidays, heat demand)."
 url: "https://github.com/aghulas/danfoss2mqtt"
@@ -24,6 +24,9 @@ options:
   heat_demand_valid_s: 3600
   armed_rooms: []
   allow_runtime_arming: false
+  # Settings given once to each NEW room (pydanfoss-cloud 0.16.0). {} = none. Must be present: the
+  # Supervisor refuses a missing object.
+  default_room_settings: {}
   setpoint_timeout_s: 30.0
   setpoint_retries: 2
   feed_external_sensor: false
@@ -56,6 +59,14 @@ schema:
   armed_rooms:
     - str
   allow_runtime_arming: bool?
+  default_room_settings:
+    child_lock: bool?
+    window_detection: bool?
+    min_setpoint: float(5.0,35.0)?
+    max_setpoint: float(5.0,35.0)?
+    preheat: bool?
+    exercise_day: list(monday|tuesday|wednesday|thursday|friday|saturday|sunday)?
+    exercise_time: match(^([01][0-9]|2[0-3]):[0-5][0-9]$)?
   setpoint_timeout_s: float(5.0,120.0)?
   setpoint_retries: int(0,5)?
   feed_external_sensor: bool?
