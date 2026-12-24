@@ -108,4 +108,6 @@ Each item:
 | `state_key` | no | Key of the relay's state in its Zigbee2MQTT messages: `state` (default), `state_<endpoint>` or `relay_on` |
 | `drive` | no | `false` by default. Commands the relay only if `relay_drive` is on too |
 
+**The `014G2479` does not report its state by itself** (seen on 2026-12-23: it refuses report configuration). `reported` is therefore the last known state and may be out of date, for example after a mains cut. It also refuses `power_on_behavior`, although Zigbee2MQTT shows the setting. Set the Zigbee2MQTT device option `retain: true` on the relay, so that its last state survives a restart of the add-on, and read the relay (`/get`) after any mains cut.
+
 To override the drive rule, give only the keys to change, for example `relay_drive_rule: {off_delay_s: 600}`. Back to the defaults: `relay_drive_rule: {}`.

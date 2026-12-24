@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.8
+
+Ships pydanfoss-cloud 0.15.2 (was 0.15.0). Fixes for a boiler relay on Zigbee2MQTT. No option changes, and no new command is sent to a relay.
+
+- The relay's retained state is kept at startup. Before, a broker connection accepted just after the start was taken for a reconnection, and `reported` stayed unknown until the relay was read again.
+- A relay state or availability received before Zigbee2MQTT's device list is applied when the list arrives, instead of being dropped.
+- The `014G2479` reports the Zigbee model `BRL01`: it is now classified as a boiler relay, no longer as a radiator head.
+- After a real broker reconnection, every state that is not redelivered is still forgotten.
+
+What to watch for:
+
+- `reported` is the last known state, not proof of the present one: this relay refuses state reporting and `power_on_behavior` (see DOCS).
+- Updating restarts the add-on: the holiday warning of 0.2.7 still applies to an armed room of a running holiday that was never applied to it.
+
 ## 0.2.7
 
 Ships pydanfoss-cloud 0.15.0 (was 0.12.1; includes 0.13.0 and 0.14.0). 0.2.6 was never published: its relay options are in this version. Arms rooms without restarting the add-on, and declares the options of the boiler relay on Zigbee2MQTT so that Home Assistant accepts them. **Before installing, read the holiday warning below.**
