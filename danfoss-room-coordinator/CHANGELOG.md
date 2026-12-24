@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.9
+
+Ships pydanfoss-cloud 0.16.0 (was 0.15.2). One new option, empty by default. Existing rooms keep their settings.
+
+- New option `default_room_settings` (default `{}`): settings given once to each **new** room, when it is armed and all its heads are online (see DOCS, "Settings of a new room").
+- `room/create` accepts `settings` and `apply_defaults`. `bridge/rooms` gains `settings_pending`.
+- The weekly valve exercise (`exercise_day`, `exercise_time`) becomes a room setting: `room/set-settings` accepts it, and drift is checked once a room has it.
+- A head that is only running its valve adaptation no longer counts as a heat demand, when its own state proves it. `bridge/heat_demand` lists those rooms in `rooms_discounted`.
+- Drift reconciliation no longer writes `preheat` to a room without a schedule: it could start the head's factory schedule.
+
+What to watch for:
+
+- A head with preheat enabled still counts as a demand during its adaptation run. Settle this before setting `relay_drive: true`.
+- Updating restarts the add-on: the holiday warning of 0.2.7 still applies to an armed room of a running holiday that was never applied to it.
+
 ## 0.2.8
 
 Ships pydanfoss-cloud 0.15.2 (was 0.15.0). Fixes for a boiler relay on Zigbee2MQTT. No option changes, and no new command is sent to a relay.

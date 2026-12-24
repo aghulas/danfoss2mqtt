@@ -43,6 +43,8 @@ jobs:
           assert coord["options"].get("relays_z2m", []) == []
           # Runtime arming (room/arm, room/disarm) is closed by default.
           assert coord["options"].get("allow_runtime_arming", False) is False
+          # No setting is given to new rooms by default.
+          assert coord["options"]["default_room_settings"] == {}
           print("danfoss-room-coordinator manifest OK:", coord["version"])
           PY
 
