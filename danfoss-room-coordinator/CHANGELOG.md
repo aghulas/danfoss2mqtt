@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.10
+
+Ships pydanfoss-cloud 0.16.1 (was 0.16.0). One fix. No option changes, and no new command is sent to a head or a relay.
+
+- The demand a head leaves for one or two minutes after its valve adaptation run no longer counts as a heat demand, as long as the room is clearly above its setpoint. In 0.2.9, each end of run could make the room call again and the relay be wanted ON for nothing.
+
+What to watch for:
+
+- If the add-on starts or reconnects just after the end of a run, that demand can still count for up to two minutes.
+- Updating restarts the add-on: the holiday warning of 0.2.7 still applies to an armed room of a running holiday that was never applied to it.
+
 ## 0.2.9
 
 Ships pydanfoss-cloud 0.16.0 (was 0.15.2). One new option, empty by default. Existing rooms keep their settings.
