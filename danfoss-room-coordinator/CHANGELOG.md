@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.11
+
+Ships pydanfoss-cloud 0.17.0 (was 0.16.1). No option changes, and no new command is sent to a head or a relay.
+
+- New request `room/set-home`: records the home (building) of existing rooms, with `room_ids` (or `room_id`), `home_id` and an optional `home_name`. `home_id: null` clears it. It is a label only.
+- `room/create` accepts `home_name` too. `bridge/rooms` gains `home_name`, for a home the Danfoss account no longer names.
+
+What to watch for:
+
+- Nothing changes until a request sets a home: existing rooms keep the home they had, or none.
+- Updating restarts the add-on: the holiday warning of 0.2.7 still applies to an armed room of a running holiday that was never applied to it.
+
 ## 0.2.10
 
 Ships pydanfoss-cloud 0.16.1 (was 0.16.0). One fix. No option changes, and no new command is sent to a head or a relay.

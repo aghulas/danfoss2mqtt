@@ -9,11 +9,11 @@ Sibling of `danfoss2mqtt`, using the same dialect over Mosquitto.
 The coordinator subscribes to Zigbee2MQTT topics (`<source_prefix>/#`), manages room & holiday definitions, and publishes aggregated states and heat demand under its own base topic (`<base_topic>/#`):
 
 - `<base_topic>/bridge/state` (`online` / `offline` with last-will)
-- `<base_topic>/bridge/rooms` (retained room aggregates: temperature, setpoint, mode, heating, members, desired, drift, reconcile_blocked, `armed`, `armed_source`, `settings_pending`)
+- `<base_topic>/bridge/rooms` (retained room aggregates: temperature, setpoint, mode, heating, members, desired, drift, reconcile_blocked, `armed`, `armed_source`, `settings_pending`, `home_id`, `home_name`)
 - `<base_topic>/bridge/holidays` (retained coordinator-managed holiday entries, with `applied_rooms`: the rooms the holiday was actually applied to)
 - `<base_topic>/bridge/heat_demand` (retained list of rooms actively calling for heat; `rooms_discounted` lists the rooms where only a valve adaptation run was opening the valves)
 - `<base_topic>/bridge/request/<action>` / `bridge/response/<action>`:
-  - Store-only (Stage 1): `refresh`, `room/create`, `room/delete`, `room/rename`, `room/set-members`, `room/set-sensor`, `room/get-schedule` (`get_schedule`), `holiday/list`
+  - Store-only (Stage 1): `refresh`, `room/create`, `room/delete`, `room/rename`, `room/set-members`, `room/set-sensor`, `room/set-home`, `room/get-schedule` (`get_schedule`), `holiday/list`
   - Arming (only with `allow_runtime_arming: true`): `room/arm`, `room/disarm`
   - Write actions (governed by the armed rooms): `room/set-setpoint`, `room/set-schedule` (`set_schedule`), `room/set-comfort-setback`, `room/set-mode`, `room/restore-schedule` (`restore_schedule`), `room/set-settings`, `holiday/set`, `holiday/cancel`
 
