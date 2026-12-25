@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.12
+
+Ships pydanfoss-cloud 0.17.1 (was 0.17.0). Fixes the editing of a running holiday, and holidays that overlap. No option changes.
+
+A running holiday can now be edited (`holiday/set` with its `holiday_id`):
+
+- A new temperature is sent once to the heads of the rooms it holds. Before, the holiday was changed but the heads kept the old temperature.
+- A room taken off the list goes back to its schedule at once. Before, it stayed at the holiday temperature, even after the end of the holiday.
+- A start moved to the future sends the rooms back to their schedule until then.
+- A room set by hand during the holiday is left as it is.
+- An edit that must write to a room none of whose heads is reported yet is refused, and nothing is changed. Try again a little later.
+
+Holidays that overlap on a room:
+
+- When one ends, is cancelled or is edited, the room goes to the temperature of the other running holiday instead of its schedule. One holiday can so replace several without heating the rooms. This fixes a known issue listed in 0.2.5.
+
+What to watch for:
+
+- Taking a room off a running holiday, or postponing its start, can start heating: the room follows its schedule again.
+- Updating restarts the add-on: the holiday warning of 0.2.7 still applies to an armed room of a running holiday that was never applied to it.
+
 ## 0.2.11
 
 Ships pydanfoss-cloud 0.17.0 (was 0.16.1). No option changes, and no new command is sent to a head or a relay.
