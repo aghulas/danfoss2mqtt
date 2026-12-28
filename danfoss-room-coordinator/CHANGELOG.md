@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.14
+
+Ships pydanfoss-cloud 0.19.0 (was 0.18.1). Three new options, all **off by default**: without them nothing changes for the heads.
+
+- `detect_schedule_loss`: tells when a head has lost its weekly schedule (battery change, firmware update). It only reads the head.
+- `verify_schedule_writes`: after a schedule write, reads the seven days back from each head. It only reads.
+- `schedule_day_writes`: writes the schedule day by day, on the heads that allow it.
+
+What to watch for:
+
+- None of the three has been through its supervised trial yet. Leave them off until then; the known limits are in `docs/schedule-watch.md` of pydanfoss-cloud.
+- Updating restarts the add-on: the holiday warning of 0.2.7 still applies to an armed room of a running holiday that was never applied to it.
+
 ## 0.2.13
 
 Ships pydanfoss-cloud 0.18.1 (was 0.17.1). Fixes the load mean sent to the heads of a room (`feed_load_mean`). No option changes.
