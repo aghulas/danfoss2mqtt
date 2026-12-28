@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.13
+
+Ships pydanfoss-cloud 0.18.1 (was 0.17.1). Fixes the load mean sent to the heads of a room (`feed_load_mean`). No option changes.
+
+The mean now follows Danfoss's rules for estimates that cannot be used:
+
+- An estimate below -500 is left out. Before, only -8000 was, so one unusable value pulled down the mean of the whole room.
+- The estimate of a head silent for more than 90 minutes is left out.
+- An offline head is left out. Before, it stopped the balancing of its whole room.
+- At least two usable estimates are still needed. A head with load balancing off still keeps its room unbalanced.
+
+Also:
+
+- Ally heads sold under another brand (Popp, Hive) are recognised, and stay out of the rooms: no write is verified on them.
+
+What to watch for:
+
+- With `feed_load_mean` on, an armed room with one offline head and at least two others can now receive a mean. It received none before.
+- The new mean has not been tried on real heads yet.
+- Updating restarts the add-on: the holiday warning of 0.2.7 still applies to an armed room of a running holiday that was never applied to it.
+
 ## 0.2.12
 
 Ships pydanfoss-cloud 0.17.1 (was 0.17.0). Fixes the editing of a running holiday, and holidays that overlap. No option changes.
