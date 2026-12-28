@@ -85,6 +85,9 @@ default_room_settings:
 | `enable_holidays` | `false` | Stage 7: apply/exit holiday setpoints at calendar edges and on startup |
 | `propagate_window_open` | `false` | Stage 7: propagate internal open window via `window_open_external` |
 | `window_open_max_duration_s` | `1800.0` | Stage 7: max duration (s) before clearing `window_open_external` |
+| `detect_schedule_loss` | `false` | Reads a head that may have restarted, and publishes on `<base_topic>/bridge/schedule_watch` whether it lost its weekly schedule. Reads only, repairs nothing. Not tried on a real loss |
+| `verify_schedule_writes` | `false` | After a schedule write, reads the seven days back from each head and publishes `verified`, `different` or `unknown` on the same topic. Reads only. Not tried after a real write |
+| `schedule_day_writes` | `false` | **Changes how schedules are written**: one `schedule_<day>` text per day instead of `weekly_schedule`, on the heads that expose it (Zigbee2MQTT 2.14.4 or later). Not tried on a real head; use it with `verify_schedule_writes` |
 | `tick_interval_s` | `15.0` | Periodic evaluation interval (s) |
 | `max_writes_per_tick` | `0` | Optional per-tick write cap (`0` = unlimited) |
 | `relay_shadow` | `true` | Boiler relay **shadow mode**, read only: from the linked rooms' heat demand (read from `danfoss2mqtt`), work out the ON/OFF decision for each boiler relay, compare it with the relay state the cloud reports, and publish the result on `<base_topic>/bridge/relay_shadow`. **It never writes to a relay.** Statistics are kept in memory and restart with the add-on. |
@@ -99,6 +102,8 @@ default_room_settings:
 | `relay_drive_confirm_timeout_s` | *(unset: 60)* | Time (s) for the relay to report a commanded state before a retry |
 | `relay_drive_retries` | *(unset: 1)* | Re-sends before the alarm `not_following` |
 | `relay_drive_keepalive_s` | *(unset: 900)* | The commanded state is re-sent at this interval (s) |
+
+Before turning on one of the three schedule options, read their limits and the supervised trial: [`docs/schedule-watch.md` in pydanfoss-cloud](https://github.com/aghulas/pydanfoss-cloud/blob/main/docs/schedule-watch.md).
 
 Options marked *unset* are left out of the default configuration on purpose: while absent, the value in parentheses (the pydanfoss-cloud default) applies. Add one only to change it.
 
