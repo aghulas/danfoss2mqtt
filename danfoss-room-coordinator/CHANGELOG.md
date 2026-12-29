@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.16
+
+Ships pydanfoss-cloud 0.21.0 (was 0.19.1). No option changes, and nothing changes in what is written to Ally heads or to the boiler relay.
+
+- `bridge/rooms`: each room gains `window_blind_heads`, its heads in covered-radiator mode (an empty list otherwise). Danfoss disables a head's own window detection in that mode.
+- With `propagate_window_open` on, an open window is still sent to such a head, and the log now warns that it may ignore it and keep heating.
+- A Danfoss device that is not a known head, room sensor or boiler relay is ignored. Before, an Icon floor heating controller or the Danfoss Zigbee repeater was taken for a head, and Icon2 for a room sensor.
+
+What to watch for:
+
+- If a room was given an Icon or Icon2 as a member or as its sensor, that device no longer counts. Take it out of the room.
+- That a covered head ignores an open window sent to it comes from another project's trial, not from ours.
+- The three weekly schedule options of 0.2.14 still have not been through their supervised trial. Leave them off until then.
+- Updating restarts the add-on: the holiday warning of 0.2.7 still applies to an armed room of a running holiday that was never applied to it.
+
 ## 0.2.15
 
 Ships pydanfoss-cloud 0.19.1 (was 0.19.0). Four fixes of the weekly schedule watch added in 0.2.14. No option changes, and nothing changes while its three options stay off, the default.
