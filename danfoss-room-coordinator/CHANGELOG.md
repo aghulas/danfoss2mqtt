@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.15
+
+Ships pydanfoss-cloud 0.19.1 (was 0.19.0). Four fixes of the weekly schedule watch added in 0.2.14. No option changes, and nothing changes while its three options stay off, the default.
+
+- A head reported as at fault is cleared only once its seven days have been read back and are right.
+- A room is not read while a schedule is being written to it. Before, a head could be shown as `different` by mistake.
+- Heads that left the network while the add-on was stopped are dropped from `bridge/schedule_watch`.
+- A broker that comes up late no longer has the saved view replaced by an empty one.
+
+What to watch for:
+
+- The three options still have not been through their supervised trial. Leave them off until then.
+- Updating restarts the add-on: the holiday warning of 0.2.7 still applies to an armed room of a running holiday that was never applied to it.
+
 ## 0.2.14
 
 Ships pydanfoss-cloud 0.19.0 (was 0.18.1). Three new options, all **off by default**: without them nothing changes for the heads.
