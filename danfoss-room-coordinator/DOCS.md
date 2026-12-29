@@ -9,7 +9,7 @@ Sibling of `danfoss2mqtt`, using the same dialect over Mosquitto.
 The coordinator subscribes to Zigbee2MQTT topics (`<source_prefix>/#`), manages room & holiday definitions, and publishes aggregated states and heat demand under its own base topic (`<base_topic>/#`):
 
 - `<base_topic>/bridge/state` (`online` / `offline` with last-will)
-- `<base_topic>/bridge/rooms` (retained room aggregates: temperature, setpoint, mode, heating, members, desired, drift, reconcile_blocked, `armed`, `armed_source`, `settings_pending`, `home_id`, `home_name`)
+- `<base_topic>/bridge/rooms` (retained room aggregates: temperature, setpoint, mode, heating, members, desired, drift, reconcile_blocked, `armed`, `armed_source`, `settings_pending`, `home_id`, `home_name`, `window_blind_heads`: the heads in covered-radiator mode, which may not react to an open window)
 - `<base_topic>/bridge/holidays` (retained coordinator-managed holiday entries, with `applied_rooms`: the rooms the holiday was actually applied to)
 - `<base_topic>/bridge/heat_demand` (retained list of rooms actively calling for heat; `rooms_discounted` lists the rooms where only a valve adaptation run was opening the valves)
 - `<base_topic>/bridge/request/<action>` / `bridge/response/<action>`:
@@ -27,7 +27,7 @@ Per `docs/z2m-cloud-parity.md` §7, **all write stages ship closed by default**:
 - **Stage 4 (Weekly Schedule & Modes)**: 7-day ZCL schedule fan-out with R1 validation, R3 comfort/setback rewrite, and `schedule`/`manual`/`pause` modes (`mode_change_keeps_schedule: false` by default).
 - **Stage 5 (Settings & Reconciliation)**: Room-wide settings fan-out (`room/set-settings`) and hourly drift reconciliation capped at 3 attempts (`reconcile_drift: false` by default).
 - **Stage 6 (Load Balancing)**: Multi-head `load_room_mean` coalesced into one `/set` with the sensor feed, `-8000` on clean stop (`feed_load_mean: false` by default).
-- **Stage 7 (Holidays & Open Window)**: Holiday edge calendar (`enable_holidays: false` by default) and cross-room `window_open_external` propagation (`propagate_window_open: false` by default).
+- **Stage 7 (Holidays & Open Window)**: Holiday edge calendar (`enable_holidays: false` by default) and cross-room `window_open_external` propagation (`propagate_window_open: false` by default). A head in covered-radiator mode may ignore it and keep heating: the order is still sent, and the log warns.
 
 To arm a room for testing, add its `room_id` to `armed_rooms: ["<room_id>"]` and enable only the stage option(s) under test.
 
