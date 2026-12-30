@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.17
+
+Ships pydanfoss-cloud 0.23.0 (was 0.22.1). The bridge stays truthful when its cloud reads fail, are partial or come late. No option is added or changed, and the account is not polled more often.
+
+- **Cloud outage**: a device neither read nor heard for 30 minutes is published `offline`, instead of keeping its last values as if they were current. This includes a boiler relay. A head that still reports over the cloud-MQTT link stays `online`.
+- `bridge/state` says `online` only after a first successful read, and is sent again after a broker reconnection.
+- New retained topic `bridge/cloud`: how the reads and the cloud-MQTT link are going, without identifier.
+- **Incomplete device list**: the devices of a home that gave no list are kept as last read, with their rooms, instead of being removed. A home that lists nothing loses its devices after three reads.
+- **Setpoint command**: the heads of the room are read again one by one, 10 seconds to 3 minutes later, until they show it. Only a value read back is published.
+
+With `cloud_mqtt_listen` on:
+
+- The link is tried again, further and further apart, when it could not be opened, was refused, or does not know a gateway. It used to be given up until a restart.
+- The mode and the active setpoint a head pushes are published at once, with the 15-minute limit of the other pushed values.
+- `bridge/rooms` follows what the heads push, and no longer the device list alone.
+
+What to watch for:
+
+- After an outage of more than 30 minutes, entities become unavailable in Home Assistant: automations and alerts on unavailable devices can fire.
+- The reading after a setpoint command is expected to be fresher than the device list. If it is not, the former delay remains.
+- What is written to the heads does not change.
+
+Not run on a live installation before this release.
+
 ## 0.1.16
 
 Ships pydanfoss-cloud 0.22.1 (was 0.13.0). For the bridge, only the values received over the cloud-MQTT link change; the other releases in between concern the room coordinator and the integration. No option is added or changed.
