@@ -30,6 +30,10 @@ cp .env.example .env   # fill in your credentials
 docker compose up -d
 ```
 
+## Trademark
+
+An independent project, **not affiliated with, or endorsed by, Danfoss**. The Danfoss name and logo belong to Danfoss; the add-on icons use them only to say which products they work with. The MIT license does not cover them.
+
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
