@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.16
+
+Ships pydanfoss-cloud 0.22.1 (was 0.13.0). For the bridge, only the values received over the cloud-MQTT link change; the other releases in between concern the room coordinator and the integration. No option is added or changed.
+
+With `cloud_mqtt_listen` on:
+
+- `running_state`, `heat_required` and `pi_heating_demand` are published as soon as the head pushes them. The cloud device list returns them minutes late. No request is added to the account.
+- A pushed value wins over the device list for 15 minutes; then, at the next poll, the list wins again. This also applies to the temperature, the setpoint and its bounds, the battery and the window detection, which used to stay until the next push: with the link down, a head could show an old value without end.
+
+What to watch for:
+
+- `bridge/rooms` still follows the device list, so its `heating` can lag behind the heads. The Companion integration computes it from the heads.
+- The operation mode, the faults and the attributes the list does not return do not expire.
+- If the list were more than 15 minutes late after a setpoint change, the previous setpoint could show again for a while.
+- What is written to the heads does not change.
+
 ## 0.1.15
 
 Ships pydanfoss-cloud 0.13.0 (was 0.12.0). On 16-17/12/2026 the Danfoss gateways took a firmware update (Main Module 5.28.7 -> 5.28.10) that nothing noticed: the bridge now tracks firmware versions, read only.
