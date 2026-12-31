@@ -9,13 +9,14 @@ Sibling of `danfoss2mqtt`, using the same dialect over Mosquitto.
 The coordinator subscribes to Zigbee2MQTT topics (`<source_prefix>/#`), manages room & holiday definitions, and publishes aggregated states and heat demand under its own base topic (`<base_topic>/#`):
 
 - `<base_topic>/bridge/state` (`online` / `offline` with last-will)
-- `<base_topic>/bridge/rooms` (retained room aggregates: temperature, setpoint, mode, heating, members, desired, drift, reconcile_blocked, `armed`, `armed_source`, `settings_pending`, `home_id`, `home_name`, `window_blind_heads`: the heads in covered-radiator mode, which may not react to an open window)
+- `<base_topic>/bridge/rooms` (retained room aggregates: temperature, setpoint, mode, heating, members, desired, drift, reconcile_blocked, `armed`, `armed_source`, `settings_pending`, `home_id`, `home_name`, `window_blind_heads`: the heads in covered-radiator mode, which may not react to an open window, and `transition` while heads still owe a holiday change)
 - `<base_topic>/bridge/holidays` (retained coordinator-managed holiday entries, with `applied_rooms`: the rooms the holiday was actually applied to)
+- `<base_topic>/bridge/holds` (retained, only once `enable_holds` is on or a hold is stored: each hold, its state and its heads)
 - `<base_topic>/bridge/heat_demand` (retained list of rooms actively calling for heat; `rooms_discounted` lists the rooms where only a valve adaptation run was opening the valves)
 - `<base_topic>/bridge/request/<action>` / `bridge/response/<action>`:
   - Store-only (Stage 1): `refresh`, `room/create`, `room/delete`, `room/rename`, `room/set-members`, `room/set-sensor`, `room/set-home`, `room/get-schedule` (`get_schedule`), `holiday/list`
   - Arming (only with `allow_runtime_arming: true`): `room/arm`, `room/disarm`
-  - Write actions (governed by the armed rooms): `room/set-setpoint`, `room/set-schedule` (`set_schedule`), `room/set-comfort-setback`, `room/set-mode`, `room/restore-schedule` (`restore_schedule`), `room/set-settings`, `holiday/set`, `holiday/cancel`
+  - Write actions (governed by the armed rooms): `room/set-setpoint`, `room/set-schedule` (`set_schedule`), `room/set-comfort-setback`, `room/set-mode`, `room/restore-schedule` (`restore_schedule`), `room/set-settings`, `holiday/set`, `holiday/cancel`, `room/hold` (only with `enable_holds: true`), `room/release-hold`
 
 ## Stages & Write Safety
 
@@ -44,6 +45,16 @@ The armed rooms are `armed_rooms` (the option) **plus** the rooms armed at run t
 - `bridge/rooms` shows each room's `armed` (true/false) and `armed_source` (`option`, `runtime` or `null`). `bridge/holidays` shows `applied_rooms`, to compare with each holiday's rooms.
 
 > **Before installing 0.2.7 (with `enable_holidays: true`): read `rooms.json` first, without changing it.** At the first pass after the start, every **armed** room that belongs to a **running** holiday it was never applied to (its `room_id` absent from that holiday's `saved_modes`) receives the holiday setpoint. This holds for rooms in `armed_rooms` too, even with `allow_runtime_arming: false`. In `/data/rooms.json` (or `bridge/holidays`, comparing `applied_rooms` with the holiday's rooms), list those rooms and decide before the update. The start log names the rooms that join a running holiday.
+
+### Holiday edges
+
+The start and the end of a holiday are repeated until every head is read back. Until then the room carries `transition` in `bridge/rooms`: `heads_owed` lists the heads, `overdue` turns true after 15 minutes, `blocked` says why nothing is written. A `room/set-setpoint` during a holiday, and a mode or schedule request on a room already taken out of it, are not followed that way: they are sent as on any other day. When the holiday ends for a room already back on its schedule, its heads are checked, and only those not on their schedule, or silent for 15 minutes, are written. Keep the `availability` function of Zigbee2MQTT on: without it, a head that is gone still looks online. Not tried on a real head yet. Details and limits: [`docs/holiday-transitions.md` in pydanfoss-cloud](https://github.com/aghulas/pydanfoss-cloud/blob/main/docs/holiday-transitions.md).
+
+### Room holds (`enable_holds`)
+
+A hold keeps one armed room at one setpoint until a given time, then gives the room back to its schedule (or to a holiday that started meanwhile). The return is stored before the first write and repeated until every head is read back. **Closed by default, and not tried on a real head yet.** Requests, states and limits: [`docs/room-hold.md` in pydanfoss-cloud](https://github.com/aghulas/pydanfoss-cloud/blob/main/docs/room-hold.md).
+
+To go back to an older version of the add-on, first wait until no room carries `transition` and every hold is `closed`.
 
 ### Settings of a new room (`default_room_settings`)
 
@@ -82,7 +93,9 @@ default_room_settings:
 | `mode_change_keeps_schedule` | `false` | Stage 4: skip rewriting 7-day schedule when returning from `setpoint` to `schedule` |
 | `reconcile_drift` | `false` | Stage 5: hourly drift reconciliation (max 3 consecutive attempts) |
 | `feed_load_mean` | `false` | Stage 6: multi-head `load_room_mean` balancing (`load_balancing_enable` required) |
-| `enable_holidays` | `false` | Stage 7: apply/exit holiday setpoints at calendar edges and on startup |
+| `enable_holidays` | `false` | Stage 7: apply/exit holiday setpoints at calendar edges and on startup, repeated until every head is read back |
+| `enable_holds` | `false` | Accept `room/hold` on armed rooms (see above). Needs `tick_interval_s` above 0 |
+| `hold_max_duration_s` | `43200.0` | Longest hold accepted (s), 12 h by default |
 | `propagate_window_open` | `false` | Stage 7: propagate internal open window via `window_open_external` |
 | `window_open_max_duration_s` | `1800.0` | Stage 7: max duration (s) before clearing `window_open_external` |
 | `detect_schedule_loss` | `false` | Reads a head that may have restarted, and publishes on `<base_topic>/bridge/schedule_watch` whether it lost its weekly schedule. Reads only, repairs nothing. Not tried on a real loss |
