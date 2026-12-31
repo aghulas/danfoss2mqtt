@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.17
+
+Ships pydanfoss-cloud 0.24.2 (was 0.21.0). Two new options, closed by default.
+
+- **Holidays (`enable_holidays`): the start and the end are repeated until every head is read back**, even after a restart, a broker outage or a head that was offline. They were sent once: a head that missed the end could stay at the holiday setpoint. Cancelling or editing a holiday, and the first mode or schedule request that takes a room out of one, are followed the same way.
+- `bridge/rooms`: a room shows `transition` while some of its heads have not been read back yet. `overdue` turns true after 15 minutes: something to alert on.
+- At the end of a holiday, a room goes back to its schedule even if it was set to `manual` or `pause` meanwhile, as before. To keep it there, ask again after the end.
+- New options `enable_holds` (`false`) and `hold_max_duration_s` (12 h): `room/hold` keeps one armed room at one setpoint until a given time, then gives it back to its schedule. While `enable_holds` is off, a hold is refused.
+
+What to watch for:
+
+- **Neither the new holiday edges nor the holds have been tried on a real head yet.** Tested on simulated heads only.
+- At most four heads are written per pass (`tick_interval_s`, 15 s) at each holiday edge: a large site takes a few minutes to switch.
+- **Some requests made during a holiday are not followed until read back**: `room/set-setpoint`, and a mode or schedule request on a room already out of the holiday. They are sent as on any other day (a few tries, then `reconcile_drift` if it is on). A missed mode is made up for when the room leaves its last holiday.
+- When a holiday ends for a room already back on its schedule, its heads are checked, with a read (`/get`). A head on its schedule is not written, so a dial turned since is kept. A head shown in another mode, or offline or without a known mode for 15 minutes, gets the schedule. Before, all its online heads were written.
+- **Better update when no holiday is running.** A head that missed the start under 0.2.16 is not caught up during the holiday. The end is followed for every head.
+- With `enable_holidays` turned off during a holiday, cancelling that holiday, or taking a room off it, now sends the armed rooms back to their schedule. Before, nothing was sent.
+- A dial turned before the head is read back (about half a minute after a write when all goes well, longer otherwise) can be overwritten.
+- With a full disk, a holiday start waits and a holiday, mode or schedule request is refused; an end is still applied.
+- **Before going back to 0.2.16**, wait until no room carries `transition` and every hold is `closed`: an older version drops what is still owed.
+- Updating restarts the add-on: the holiday warning of 0.2.7 still applies to an armed room of a running holiday that was never applied to it.
+
 ## 0.2.16
 
 Ships pydanfoss-cloud 0.21.0 (was 0.19.1). No option changes, and nothing changes in what is written to Ally heads or to the boiler relay.
