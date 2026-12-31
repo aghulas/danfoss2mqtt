@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.18
+
+Ships pydanfoss-cloud 0.24.0 (was 0.23.0). No option is added or changed, the account is not polled more often, and what is written to the heads does not change.
+
+- **Live readings**, with `cloud_mqtt_listen` on: the temperature of a head, and the temperature, humidity and battery of a room sensor, are published as soon as the device pushes them. A different value in the device list replaces them after 15 minutes, as for the other pushed values. The temperature of a room follows at the next read.
+- **No false heating**: a head in covered-radiator mode with no external temperature could be shown as heating with its valve closed. It is now shown idle when the valve is at 0 %, the head asks for no heat, it is not preheating and the room is at least 3 °C above the setpoint. In every other case the cloud's answer stands.
+- `radiator_covered` is published for each head that reports it.
+
+What to watch for:
+
+- The temperature of a head can change more often in Home Assistant than before.
+- With the integration 2.22.0 or later, a head in covered-radiator mode is now marked as not detecting an open window: Danfoss disables that detection in this mode.
+
 ## 0.1.17
 
 Ships pydanfoss-cloud 0.23.0 (was 0.22.1). The bridge stays truthful when its cloud reads fail, are partial or come late. No option is added or changed, and the account is not polled more often.
