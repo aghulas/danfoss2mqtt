@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.19
+
+Ships pydanfoss-cloud 0.25.0 (was 0.24.0). No option is added or changed. Without a Danfoss Icon on the account, nothing changes.
+
+**Danfoss Icon floor heating behind a Danfoss gateway, read only:**
+
+- An Icon room thermostat could be taken for a radiator head, with settings read wrong. It is now known by its product id and published as model `Icon`: room and floor temperature, setpoint, output and battery.
+- Nothing is written to it: its `/set` is ignored, and its weekly schedule is refused. Holidays started from the Danfoss app still apply to it.
+- Icon rooms are left out of `bridge/rooms`. The Icon controller is not published.
+- The integration 2.20.0 or later shows the thermostat.
+
+**Not tried on real hardware.** The product ids and the meaning of the values come from the published notes of one owner, [Virki](https://github.com/Virki-Workspace/danfoss-ally-is-tuya). If you have an Icon on an Ally gateway, please open an issue to say what you see. The newer Icon2 thermostat may have another product id, and is not covered.
+
 ## 0.1.18
 
 Ships pydanfoss-cloud 0.24.0 (was 0.23.0). No option is added or changed, the account is not polled more often, and what is written to the heads does not change.
