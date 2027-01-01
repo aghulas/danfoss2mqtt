@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.20
+
+Ships pydanfoss-cloud 0.26.0 (was 0.25.0). Nothing to do when updating: the keys already typed are kept and still used. What is written to the heads does not change.
+
+- **No more keys to type**: `sign_key` and `ch_key` are now optional. They are the Danfoss Ally app's own, the same for everyone, and the bridge knows them. A new install only needs the account.
+- **Preheating**: a head that heats ahead of its next setpoint says so (`preheat_status`), and so does its room (`preheating`).
+- **Outages explained**: `bridge/cloud` gives the `reason` while the reads fail: the Danfoss cloud, the network, or a refused login. A server error or too many requests is no longer taken for a wrong password.
+- **Failed logins are spaced**: after 60 seconds, then twice as long each time, 15 minutes at most. The log says an outage once, and once when it ends.
+
+What to watch for:
+
+- After a long outage **at login**, the bridge may need up to 15 minutes, plus one polling interval, to come back. Restart the add-on to try at once.
+- The integration 2027.1.0 or later shows preheating and the cause of an outage. Earlier versions ignore both.
+
+**Not tried on real hardware yet**: a head that preheats, a real outage, and a full login without typed keys.
+
 ## 0.1.19
 
 Ships pydanfoss-cloud 0.25.0 (was 0.24.0). No option is added or changed. Without a Danfoss Icon on the account, nothing changes.

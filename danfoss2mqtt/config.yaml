@@ -1,5 +1,5 @@
 name: "danfoss2mqtt"
-version: "0.1.19"
+version: "0.1.20"
 slug: "danfoss2mqtt"
 description: "Standalone Danfoss Ally Cloud -> Mosquitto bridge speaking the Zigbee2MQTT dialect for Danfoss Companion v2."
 url: "https://github.com/aghulas/danfoss2mqtt"
@@ -48,9 +48,9 @@ schema:
   password: password
   country_code: str
   region: list(eu|us|cn|in)
-  sign_key: password
+  sign_key: password?
   device_id: password?
-  ch_key: password
+  ch_key: password?
   poll_interval: int(15,600)
   cloud_mqtt_listen: bool?
   head_settings_writes: bool?
