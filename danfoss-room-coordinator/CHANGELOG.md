@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.18
+
+Ships pydanfoss-cloud 0.26.0 (was 0.24.2). No option changes. **Nothing changes in what is written to the heads or to the boiler relay while `propagate_window_open` is off**, the default.
+
+With `propagate_window_open` on:
+
+- **A head told that a window is open is followed until it is read back clear.** The order to clear was sent once: a head that was offline or missed it stayed told "open". It is now sent again after 5 minutes, 15 minutes, then every hour, and when the head comes back online.
+- The heads told "open" are kept in the room store and taken over after a restart. `window_open_max_duration_s` counts from the opening, restarts included.
+- A head already told "open" by something else, such as your own automation, is left alone.
+- `max_writes_per_tick` delays these orders and no longer loses any.
+
+What to watch for:
+
+- **Spreading an open window has never been tried on a real head.** Tested on simulated heads only: leave the option off until a supervised trial.
+- Only one sender per head: do not turn the option on in a room where an automation also sends `window_open_external`.
+- Turning the option off, or disarming a room, sends nothing to the heads and forgets them. Wait until the windows are closed and the heads read clear.
+- **Before going back to 0.2.17** with the option on, do the same: an older version drops the record of the heads told "open".
+- Updating restarts the add-on: the holiday warning of 0.2.7 still applies to an armed room of a running holiday that was never applied to it.
+
 ## 0.2.17
 
 Ships pydanfoss-cloud 0.24.2 (was 0.21.0). Two new options, closed by default.

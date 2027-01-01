@@ -28,7 +28,7 @@ Per `docs/z2m-cloud-parity.md` §7, **all write stages ship closed by default**:
 - **Stage 4 (Weekly Schedule & Modes)**: 7-day ZCL schedule fan-out with R1 validation, R3 comfort/setback rewrite, and `schedule`/`manual`/`pause` modes (`mode_change_keeps_schedule: false` by default).
 - **Stage 5 (Settings & Reconciliation)**: Room-wide settings fan-out (`room/set-settings`) and hourly drift reconciliation capped at 3 attempts (`reconcile_drift: false` by default).
 - **Stage 6 (Load Balancing)**: Multi-head `load_room_mean` coalesced into one `/set` with the sensor feed, `-8000` on clean stop (`feed_load_mean: false` by default).
-- **Stage 7 (Holidays & Open Window)**: Holiday edge calendar (`enable_holidays: false` by default) and cross-room `window_open_external` propagation (`propagate_window_open: false` by default). A head in covered-radiator mode may ignore it and keep heating: the order is still sent, and the log warns.
+- **Stage 7 (Holidays & Open Window)**: Holiday edge calendar (`enable_holidays: false` by default) and cross-room `window_open_external` propagation (`propagate_window_open: false` by default). A head in covered-radiator mode may ignore it and keep heating: the order is still sent, and the log warns. Every head told that a window is open is followed until it is read back clear, restarts included. Not tried on a real head.
 
 To arm a room for testing, add its `room_id` to `armed_rooms: ["<room_id>"]` and enable only the stage option(s) under test.
 
@@ -96,7 +96,7 @@ default_room_settings:
 | `enable_holidays` | `false` | Stage 7: apply/exit holiday setpoints at calendar edges and on startup, repeated until every head is read back |
 | `enable_holds` | `false` | Accept `room/hold` on armed rooms (see above). Needs `tick_interval_s` above 0 |
 | `hold_max_duration_s` | `43200.0` | Longest hold accepted (s), 12 h by default |
-| `propagate_window_open` | `false` | Stage 7: propagate internal open window via `window_open_external` |
+| `propagate_window_open` | `false` | Stage 7: propagate internal open window via `window_open_external`, until each head is read back clear. Not in a room where an automation sends it too |
 | `window_open_max_duration_s` | `1800.0` | Stage 7: max duration (s) before clearing `window_open_external` |
 | `detect_schedule_loss` | `false` | Reads a head that may have restarted, and publishes on `<base_topic>/bridge/schedule_watch` whether it lost its weekly schedule. Reads only, repairs nothing. Not tried on a real loss |
 | `verify_schedule_writes` | `false` | After a schedule write, reads the seven days back from each head and publishes `verified`, `different` or `unknown` on the same topic. Reads only. Not tried after a real write |
